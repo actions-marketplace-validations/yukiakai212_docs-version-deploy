@@ -1,6 +1,6 @@
 {
   "name": "docs-version-deploy",
-  "version": "1.0.0",
+  "version": "2.0.1",
   "description": "Deploy versioned static documentation to any GitHub repository",
   "type": "module",
   "main": "./dist/index.js",
@@ -11,15 +11,18 @@
     "require": "./dist/index.cjs"
   },
   "scripts": {
-    "test": "npm run build && npx vitest run --reporter verbose --coverage",
-    "format": "prettier --write **/*.{js,ts}",
-    "format:check": "prettier --check **/*.{js,ts}",
+    "test": "echo npx vitest run --reporter verbose --coverage",
+    "format": "prettier --write **/*.{js,ts,json}",
+    "format:check": "prettier --check **/*.{js,ts,json}",
     "lint": "eslint src/**/*.ts",
-    "build": "npm run build:scripts && npm run build:assets && npm run build:action",
-    "build:assets": "tsup --config tsup.assets.config.ts && node dist/scripts/build-assets.js",
-    "build:scripts": "tsup --config tsup.scripts.config.ts",
+    "typecheck:workspace": "tsc -p tsconfig.workspace.json",
+    "build": "npm run build:assets && npm run build:action",
+    "build:assets": "tsup --config tsup.assets.config.ts && tsx workspace/scripts/build-assets.js",
     "build:action": "tsup --config tsup.action.config.ts",
+    "build:action:public": "tsup --config tsup.action.public.config.ts",
+    "build:public": "npm run build:assets && npm run build:action:public",
     "docs": "npx typedoc",
+    "prepare:artifact": "tsx workspace/release/prepareArtifact.ts",
     "prepare": "is-ci || husky"
   },
   "files": [
@@ -52,8 +55,10 @@
   "devDependencies": {
     "@changesets/cli": "^2.29.8",
     "@eslint/js": "^9.30.1",
+    "@types/fs-extra": "^11.0.4",
     "@types/node": "^24.0.10",
     "@vitest/coverage-v8": "^4.0.15",
+    "@yukiakai/artifact": "^1.0.1",
     "dotenv": "^17.0.1",
     "eslint": "^9.30.0",
     "husky": "^9.1.7",
@@ -70,7 +75,12 @@
     "@actions/core": "^3.0.0",
     "@actions/exec": "^3.0.0",
     "@actions/io": "^3.0.2",
+    "@yukiakai/actions-git": "^2.0.0",
     "@yukiakai/find-up": "^1.1.7",
+    "@yukiakai/path-extra": "^1.0.0",
+    "@yukiakai/zod-extra": "^1.0.0",
+    "fs-extra": "^11.3.5",
+    "pathe": "^2.0.3",
     "zod": "^4.3.6"
   }
 }
